@@ -153,8 +153,11 @@ for ax_idx, (fit_times, score_times, estimator) in enumerate(
 # 10,000 samples. In contrast, the naive Bayes classifier scales much better
 # with a lower complexity at fit and score time.
 #
-# Subsequently, we can check the trade-off between increased training time and
-# the cross-validation score.
+# We can also plot mean accuracy against mean fit time for each training set
+# size. Fit times can fluctuate, so a shaded band connecting the points in
+# order of increasing training set size can overlap itself. Instead, the error
+# bars show one standard deviation above and below the mean accuracy across
+# splits.
 
 # %%
 fig, ax = plt.subplots(nrows=1, ncols=2, figsize=(16, 6))
@@ -166,12 +169,12 @@ for ax_idx, (fit_times, test_scores, estimator) in enumerate(
         [naive_bayes, svc],
     )
 ):
-    ax[ax_idx].plot(fit_times.mean(axis=1), test_scores.mean(axis=1), "o-")
-    ax[ax_idx].fill_between(
+    ax[ax_idx].errorbar(
         fit_times.mean(axis=1),
-        test_scores.mean(axis=1) - test_scores.std(axis=1),
-        test_scores.mean(axis=1) + test_scores.std(axis=1),
-        alpha=0.3,
+        test_scores.mean(axis=1),
+        yerr=test_scores.std(axis=1),
+        fmt="o",
+        capsize=3,
     )
     ax[ax_idx].set_ylabel("Accuracy")
     ax[ax_idx].set_xlabel("Fit time (s)")
@@ -182,6 +185,5 @@ for ax_idx, (fit_times, test_scores, estimator) in enumerate(
 plt.show()
 
 # %%
-# In these plots, we can look for the inflection point for which the
-# cross-validation score does not increase anymore and only the training time
-# increases.
+# In these plots, we can look for a plateau where longer fit times no longer
+# improve the cross-validation score.
